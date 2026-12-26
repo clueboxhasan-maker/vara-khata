@@ -52,6 +52,7 @@ nav [aria-pressed=true]{color:var(--brand);background:var(--bg)}
 .rc{text-align:center}.rl{display:flex;justify-content:space-between;gap:6px}.bold{font-weight:700}
 .rl.due{border:2px solid #000;padding:3px 6px;margin-top:6px;font-weight:700;font-size:1.2em}
 .sign{margin:30px 25% 6px;border-top:1px solid #000}
+.cut{break-after:page}
 #print{display:none}
 @media print{@page{margin:0}:root{padding:0}body{background:#fff;color:#000;margin:0}body>*{display:none!important}body>#print{display:block!important;margin:0;padding:2mm 0 8mm;border:0;max-width:none;font-size:12px;line-height:1.45;overflow-wrap:anywhere}}
 </style>
@@ -109,7 +110,7 @@ const M=()=>$('month').value,sum=a=>a.reduce((s,x)=>s+x.amt,0),R=r=>db.rooms[r-1
 const total=b=>b?(b.cur-b.prev)*b.rate+b.rent:0;
 const billMonths=r=>Object.keys(db.bills).filter(k=>k.startsWith(r+'|')).map(k=>k.split('|')[1]).sort();
 function acct(r,m){
- const old=billMonths(r).filter(x=>x<m).reduce((s,x)=>s+total(db.bills[r+'|'+x]),0)-sum(db.pays.filter(p=>p.r==r&&p.m<m));
+ const old=(R(r).opening||0)+billMonths(r).filter(x=>x<m).reduce((s,x)=>s+total(db.bills[r+'|'+x]),0)-sum(db.pays.filter(p=>p.r==r&&p.m<m));
  const b=db.bills[r+'|'+m],paid=sum(db.pays.filter(p=>p.r==r&&p.m==m));
  return{b,old,now:total(b),paid,due:old+total(b)-paid};
 }
@@ -130,10 +131,15 @@ const pick=()=>`<label>রুম<select id="room">${units().map(r=>`<option valu
 const field=(id,l,v,type='number')=>`<label>${l}<input id="${id}" type="${type}" value="${esc(v)}" ${type=='number'?'min="0"':''}></label>`;
 const how='<label>মাধ্যম<select id="how"><option>নগদ</option><option>বিকাশ</option><option>ব্যাংক</option></select></label>';
 const payList=(list,del)=>list.length?list.map(p=>`<div class="row"><span>${who(p.r)}<br><small>${p.date}, ${p.how}, ${p.by=='mgr'?'ম্যানেজার':'মালিক'}</small></span><span>${tk(p.amt)} ${del?`<button data-del="${db.pays.indexOf(p)}">মুছুন</button>`:''}</span></div>`).join(''):'এই মাসে কোনো জমা নেই।';
+const statement=()=>{const m=M(),line=(k,v,c='')=>`<div class="rl ${c}"><span>${k}</span><span>${v}</span></div>`;
+ const P=db.pays.filter(p=>p.by=='mgr'),E=db.exp.filter(x=>x.by=='mgr'),p=P.filter(x=>x.m==m),e=E.filter(x=>x.m==m),h=db.hand.filter(x=>x.date.startsWith(m));
+ const before=sum(P.filter(x=>x.m<m))-sum(E.filter(x=>x.m<m))-sum(db.hand.filter(x=>x.date.slice(0,7)<m));
+ return`<div class="rc"><h3>${esc(db.house||'বাড়ি ভাড়া')}</h3><div>ম্যানেজারের মাসিক হিসাব, ${mname(m)}</div></div><hr>${line('আগের মাসের হাতে',tk(before))}<hr><b>জমা নিয়েছেন</b>${p.map(x=>line(lab(x.r)+', '+dmy(x.date),tk(x.amt))).join('')}${line('মোট জমা',tk(sum(p)),'bold')}<hr><b>খরচ</b>${e.map(x=>line(esc(x.note),tk(x.amt))).join('')}${line('মোট খরচ',tk(sum(e)),'bold')}<hr><b>মালিককে দিয়েছেন</b>${h.map(x=>line(dmy(x.date)+' '+esc(x.how||''),tk(x.amt))).join('')}${line('মোট দিয়েছেন',tk(sum(h)),'bold')}<div class="rl due"><span>হাতে আছে</span><span>${tk(before+sum(p)-sum(e)-sum(h))}</span></div><div class="rc sign">মালিক</div><div class="rc sign">ম্যানেজার</div>`};
 const views={
 dash(){const a=db.rooms.map((_,i)=>acct(i+1,M()));
  return`<section class="stats">${rows([['এই মাসে আদায়',tk(a.reduce((s,x)=>s+x.paid,0))],['মোট বাকি',tk(a.reduce((s,x)=>s+Math.max(x.due,0),0))],['ম্যানেজারের কাছে আছে',balText()]])}</section>
 <section><h2>ম্যানেজার থেকে টাকা বুঝে নিন</h2>${field('h','কত টাকা পেলেন',Math.max(mgrBal(),0))}${how}<button class="main" id="take">বুঝে পেলাম</button>${db.hand.slice(-5).reverse().map(h=>`<div class="row"><span>${h.date} ${h.how||''}</span><b>${tk(h.amt)}</b></div>`).join('')}</section>
+<section><h2>ম্যানেজারের মাসিক রশিদ</h2><label>কাগজের মাপ<select id="pw"><option value="48">57mm / 58mm</option><option value="72">80mm</option></select></label><button class="main" id="pr">🖨️ হিসাব প্রিন্ট</button> <button id="pdf">📄 PDF সেভ</button> <button id="allr">সব রুমের রশিদ একসাথে</button><details><summary>হিসাবটি দেখুন</summary><div id="slip" class="slip">${statement()}</div></details></section>
 <section><h2>রুম ও দোকানের অবস্থা</h2><div id="grid">${a.map((x,i)=>R(i+1).with?'':`<button data-room="${i+1}" class="${x.due>0?'red':x.b?'green':''}">${i>15?'দো '+bn(i-15):bn(i+1)+(partner(i+1)?'+'+bn(partner(i+1)):'')}<small>${x.due>0?'বাকি '+bn(x.due):x.b?'পরিশোধ':R(i+1).name?'বিল হয়নি':'খালি'}</small></button>`).join('')}</div></section>`},
 bill(){const x=acct(room,M()),t=R(room),last=billMonths(room).filter(m=>m<M()).pop(),p=last?db.bills[room+'|'+last]:null,b=x.b;
  const line=(k,v,c='')=>`<div class="rl ${c}"><span>${k}</span><span>${v}</span></div>`;
@@ -147,7 +153,7 @@ mgr(){const mu=R(db.mgr).with||db.mgr,own=acct(mu,M());return`<section>${rows([[
 <section><h2>অন্য খরচ লিখুন</h2>${expForm()}</section>
 <section><h2>এই মাসের খরচ</h2>${expList(db.exp.filter(x=>x.m==M()&&x.by=='mgr'))}</section>
 <section><h2>এই মাসে আপনার এন্ট্রি</h2>${payList(db.pays.filter(p=>p.m==M()&&p.by=='mgr'))}</section>`},
-ten(){const t=R(room);return`<section><h2>ভাড়াটিয়া নিবন্ধন</h2>${pick()}${field('name','নাম',t.name,'text')}${field('phone','মোবাইল',t.phone,'tel')}${field('nid','এনআইডি নম্বর',t.nid||'','text')}${field('em','জরুরি যোগাযোগের নম্বর',t.em||'','tel')}${field('in','ওঠার তারিখ',t.moveIn||'','date')}<label>অ্যাডভান্স দিয়েছে?<select id="hasadv"><option value="0">না</option><option value="1" ${t.advance>0?'selected':''}>হ্যাঁ</option></select></label><div class="two">${field('trent','মাসিক ভাড়া (যুক্ত হলে দুই রুমের মোট)',t.rent)}${field('adv','অ্যাডভান্সের টাকা',t.advance)}</div>${field('start','ওঠার সময় মিটার ইউনিট',t.start)}${room<=16?`<label>সাথে আরেকটি রুম (একই ভাড়াটিয়া)<select id="pair"><option value="0">নেই</option>${db.rooms.map((x,i)=>i<16&&i+1!=room&&(x.with==room||(!x.with&&!x.name&&!partner(i+1)))?`<option value="${i+1}" ${x.with==room?'selected':''}>রুম ${bn(i+1)}</option>`:'').join('')}</select></label>`:''}<button class="main" id="st">নিবন্ধন সেভ করুন</button></section>
+ten(){const t=R(room);return`<section><h2>ভাড়াটিয়া নিবন্ধন</h2>${pick()}${field('name','নাম',t.name,'text')}${field('phone','মোবাইল',t.phone,'tel')}${field('nid','এনআইডি নম্বর',t.nid||'','text')}${field('em','জরুরি যোগাযোগের নম্বর',t.em||'','tel')}${field('in','ওঠার তারিখ',t.moveIn||'','date')}<label>অ্যাডভান্স দিয়েছে?<select id="hasadv"><option value="0">না</option><option value="1" ${t.advance>0?'selected':''}>হ্যাঁ</option></select></label><div class="two">${field('trent','মাসিক ভাড়া (যুক্ত হলে দুই রুমের মোট)',t.rent)}${field('adv','অ্যাডভান্সের টাকা',t.advance)}</div>${field('start','ওঠার সময় মিটার ইউনিট',t.start)}${field('open','আগের পুরনো বাকি (টাকা)',t.opening||0)}${room<=16?`<label>সাথে আরেকটি রুম (একই ভাড়াটিয়া)<select id="pair"><option value="0">নেই</option>${db.rooms.map((x,i)=>i<16&&i+1!=room&&(x.with==room||(!x.with&&!x.name&&!partner(i+1)))?`<option value="${i+1}" ${x.with==room?'selected':''}>রুম ${bn(i+1)}</option>`:'').join('')}</select></label>`:''}<button class="main" id="st">নিবন্ধন সেভ করুন</button></section>
 <section><h2>ভাড়াটিয়ার তালিকা</h2>${db.rooms.map((x,i)=>x.name?`<div class="row"><span>${who(i+1)}<br><small>${esc(x.phone)}${x.nid?', এনআইডি '+esc(x.nid):''}${x.em?', জরুরি '+esc(x.em):''}<br>ভাড়া ${tk(x.rent)}, অ্যাডভান্স ${x.advance>0?tk(x.advance):'নেই'}</small></span><button data-edit="${i+1}">বদলান</button></div>`:'').join('')||'এখনো কেউ নিবন্ধিত নেই।'}</section>
 <section><h2>সেটিংস</h2><div class="two">${field('rate','প্রতি ইউনিট (টাকা)',db.rate)}${field('mroom','ম্যানেজার (দোকান = ১৭-২০)',db.mgr)}</div>${field('house','রশিদে বাড়ির নাম',db.house||'','text')}<button id="set">সেটিংস সেভ করুন</button> <button id="reset">সব ডেটা মুছুন</button></section>
 <section><h2>ব্যাকআপ</h2><button id="bk">ব্যাকআপ ডাউনলোড</button><label>ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন<input type="file" id="rs" accept=".json"></label></section>`},
@@ -155,21 +161,25 @@ rep(){const m=M(),e=db.exp.filter(x=>x.m==m),got=sum(db.pays.filter(p=>p.m==m));
  return`<section><h2>${mname(m)} এর রিপোর্ট</h2>${rows([['মোট বিল',tk(db.rooms.reduce((s,_,i)=>s+acct(i+1,m).now,0))],['মোট আদায়',tk(got)],['মোট খরচ',tk(sum(e))],['খরচ বাদে হাতে থাকে',tk(got-sum(e))],['খালি রুম/দোকান',bn(units().filter(r=>!R(r).name).length)]])}</section><section><h2>খরচ লিখুন</h2>${expForm()}${expList(e,true)}</section>`}
 };
 function live(){const l=$('live');if(!l)return;const u=num('cur')-num('prev');l.textContent=$('cur').value&&u>=0?`${bn(u)} ইউনিট, এই মাসের মোট ${tk(u*db.rate+num('rent'))}, সর্বমোট ${tk(u*db.rate+num('rent')+acct(room,M()).old)}`:''}
-function draw(){while(db.rooms.length<20)db.rooms.push({name:'',phone:'',rent:5000,advance:0,start:0});room=R(room).with||room;
+let dirty=false;
+document.addEventListener('input',()=>dirty=true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&conn&&!busy&&!dirty)sync()});
+function draw(){dirty=false;while(db.rooms.length<20)db.rooms.push({name:'',phone:'',rent:5000,advance:0,start:0});room=R(room).with||room;
  db.fixed||=[{note:'নাইট গার্ড',amt:200},{note:'মসজিদ',amt:250}];say('');$('ro').setAttribute('aria-pressed',role=='o');$('rm').setAttribute('aria-pressed',role=='m');
  $('nav').innerHTML=role=='m'?'':[['dash','হোম','🏠'],['bill','বিল','🧾'],['pay','জমা','💵'],['ten','ভাড়াটিয়া','👤'],['rep','রিপোর্ট','📊']].map(([k,l,i])=>`<button data-tab="${k}" aria-pressed="${k==tab}"><span aria-hidden="true">${i}</span>${l}</button>`).join('');
  $('view').innerHTML=views[role=='m'?'mgr':tab]();live();try{if($('pw'))$('pw').value=localStorage.getItem('varakhata-paper')||'48'}catch(e){}
 }
 const acts={
-pdf(){const t=document.title;document.title='রশিদ-'+lab(room)+'-'+mname(M());addEventListener('afterprint',()=>document.title=t,{once:true});acts.pr()},
-pr(){const w=$('pw').value;try{localStorage.setItem('varakhata-paper',w)}catch(e){}$('print').style.width=w+'mm';$('print').innerHTML=$('slip').innerHTML;window.print()},
+pdf(){const t=document.title;document.title='রশিদ-'+(tab=='dash'?'ম্যানেজার':lab(room))+'-'+mname(M());addEventListener('afterprint',()=>document.title=t,{once:true});acts.pr()},
+allr(){const keepRoom=room,list=units().filter(r=>db.bills[r+'|'+M()]).map(r=>{room=r;const d=document.createElement('div');d.innerHTML=views.bill();return'<div class="cut">'+d.querySelector('#slip').innerHTML+'<hr></div>'});room=keepRoom;if(!list.length)return say('এই মাসে কোনো বিল সেভ করা নেই।');acts.pr(list.join(''))},
+pr(html){const w=$('pw').value;try{localStorage.setItem('varakhata-paper',w)}catch(e){}$('print').style.width=w+'mm';$('print').innerHTML=typeof html=='string'?html:$('slip').innerHTML;window.print()},
 bk(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='vara-khata-backup-'+today()+'.json';a.click()},
 take(){const a=num('h');if(a<=0||a>mgrBal())return say('সঠিক পরিমাণ লিখুন।');db.hand.push({amt:a,date:today(),how:$('how').value});save('টাকা বুঝে পাওয়া লেখা হয়েছে।')},
 mk(){const prev=num('prev'),cur=num('cur');if(!$('cur').value||cur<prev)return say('এই মাসের ইউনিট গত মাসের সমান বা বেশি দিন।');if(billMonths(room).some(m=>m>M()))return say('পরের মাসের বিল আছে, তাই এটা বদলানো যাবে না।');db.bills[room+'|'+M()]={prev,cur,rent:num('rent'),rate:db.bills[room+'|'+M()]?.rate??db.rate};save('বিল সেভ হয়েছে।')},
 copy(){const fail=()=>say('কপি হয়নি। রশিদের লেখা চেপে ধরে কপি করুন।');try{navigator.clipboard.writeText($('slip').innerText).then(()=>say('রশিদ কপি হয়েছে।'),fail)}catch(e){fail()}},
 add(){const amt=num('amt');if(amt<=0)return say('জমার টাকা লিখুন।');db.pays.push({r:room,m:M(),amt,by:$('by').value,how:$('how').value,date:$('date').value});save('জমা যোগ হয়েছে।')},
 all(){const l=[...document.querySelectorAll('[data-bulk]')].filter(i=>+i.value>0);if(!l.length)return say('অন্তত একটি রুমে টাকা লিখুন।');l.forEach(i=>db.pays.push({r:+i.dataset.bulk,m:M(),amt:+i.value,by:'mgr',how:$('how').value,date:$('date').value}));save(bn(l.length)+'টি জমা সেভ হয়েছে।')},
-st(){const p=$('pair')?+$('pair').value:0,prev=partner(room);if(p&&p!=prev&&acct(p,'9999-99').due!=0)return say('যে রুমটি জুড়বেন তার বাকি বা অগ্রিম আগে শূন্য করুন।');if(prev)delete R(prev).with;if(p)R(p).with=room;Object.assign(R(room),{name:$('name').value.trim(),phone:$('phone').value,rent:num('trent'),advance:$('hasadv').value=='1'?num('adv'):0,nid:$('nid').value.trim(),em:$('em').value.trim(),moveIn:$('in').value,start:num('start')});save('তথ্য সেভ হয়েছে।')},
+st(){const p=$('pair')?+$('pair').value:0,prev=partner(room);if(p&&p!=prev&&acct(p,'9999-99').due!=0)return say('যে রুমটি জুড়বেন তার বাকি বা অগ্রিম আগে শূন্য করুন।');if(prev)delete R(prev).with;if(p)R(p).with=room;Object.assign(R(room),{name:$('name').value.trim(),phone:$('phone').value,rent:num('trent'),advance:$('hasadv').value=='1'?num('adv'):0,nid:$('nid').value.trim(),em:$('em').value.trim(),moveIn:$('in').value,start:num('start'),opening:num('open')});save('তথ্য সেভ হয়েছে।')},
 set(){const m=num('mroom');if(num('rate')<=0||!R(m))return say('রেট ও ইউনিট নম্বর (১-২০) ঠিক করে দিন।');db.rate=num('rate');db.mgr=m;db.house=$('house').value.trim();save('সেটিংস সেভ হয়েছে।')},
 ex(){if(!$('note').value.trim()||num('eamt')<=0)return say('খরচের বিবরণ ও টাকা লিখুন।');addExp($('note').value.trim(),num('eamt'),$('edate').value)},
 reset(){if(!sure){sure=true;return say('সব মুছতে আবার চাপুন।')}sure=false;db=fresh();save('নমুনা ডেটায় ফিরে গেছে।')}
