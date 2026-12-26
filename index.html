@@ -7,37 +7,52 @@
 <meta name="claude:search" content="১৬ রুমের বাড়ি ভাড়া ও বিদ্যুৎ বিল হিসাবের ডেমো, ম্যানেজার পোর্টালসহ। বিল, জমা, রশিদ, ভাড়াটিয়া, খরচ ও রিপোর্ট। A rent ledger with a manager portal.">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef2ee;--card:#fff;--ink:#17233b;--mute:#5a6478;--line:#cbd5d0;--red:#9e1b24;--on:#fff;--green:#14683f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121a26;--card:#1a2434;--ink:#e8edf5;--mute:#a4aec0;--line:#34425a;--red:#e8707a;--on:#1a0b0d;--green:#66cf9b}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#121a26;--card:#1a2434;--ink:#e8edf5;--mute:#a4aec0;--line:#34425a;--red:#e8707a;--on:#1a0b0d;--green:#66cf9b}
+:root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#14202e;--mute:#64707f;--line:#e2e7ee;--brand:#0b6b58;--on:#fff;--red:#c0313b;--green:#0b7a4b;--rbg:#fdecee;--gbg:#e5f6ed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e141b;--card:#18212c;--ink:#e9eef5;--mute:#9aa7b7;--line:#2a3644;--brand:#45c2a4;--on:#05221b;--red:#ff8b92;--green:#66d49c;--rbg:#3a1f25;--gbg:#15352a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e141b;--card:#18212c;--ink:#e9eef5;--mute:#9aa7b7;--line:#2a3644;--brand:#45c2a4;--on:#05221b;--red:#ff8b92;--green:#66d49c;--rbg:#3a1f25;--gbg:#15352a}
 *{box-sizing:border-box}[hidden]{display:none!important}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',sans-serif}
-header{background:var(--red);color:var(--on);padding:14px 16px;border-bottom:6px double var(--on)}
-header,main,nav{width:100%}header>div,main,nav{max-width:760px;margin:auto}
-h1{margin:0 0 8px;font-size:1.8rem}h2{font-size:1.15rem;margin:0 0 10px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}nav button{white-space:nowrap}
-main{padding:0 16px 24px}section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
-label{display:block;font-size:.9rem;color:var(--mute);margin-bottom:8px}
-input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 10px;min-width:0}
-label input,label select{display:block;width:100%}
+header{background:var(--brand);color:var(--on);padding:16px 16px 44px;border-radius:0 0 24px 24px}
+header>div,main{max-width:720px;margin:auto}
+h1{margin:0 0 10px;font-size:1.6rem}h2{font-size:1.1rem;margin:0 0 12px}
+header button{background:transparent;color:var(--on);border-color:var(--on);border-radius:99px;min-height:38px;padding:4px 16px}
+header [aria-pressed=true]{background:var(--on);color:var(--brand)}
+main{padding:0 14px 110px;margin-top:-30px}
+#month{width:100%;font-weight:700;box-shadow:0 4px 14px #0002;margin-bottom:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:.9rem;color:var(--mute);margin-bottom:12px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0;min-height:46px}
+label input,label select{display:block;width:100%;margin-top:4px}
 button{cursor:pointer;font-weight:700}
-.main,[aria-pressed=true]{background:var(--red);color:var(--on);border-color:var(--red)}
-header [aria-pressed=true]{background:var(--on);color:var(--red)}
-:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.main{background:var(--brand);color:var(--on);border-color:var(--brand);width:100%;font-size:1.05rem}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.big{font-size:1.6rem;font-weight:700}.red{color:var(--red)}.green{color:var(--green)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.row:last-child{border:0}
+small{color:var(--mute)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none;border:0;padding:0}
+.stats .row{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stats .row b{display:block;font-size:1.4rem}
+.stats .row:nth-child(2) b{color:var(--red)}.stats .row:nth-child(3){grid-column:1/-1}
+.big{font-size:1.25rem;font-weight:700;color:var(--brand)}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#grid button{border-radius:22px 22px 4px 4px;font-size:1.15rem;line-height:1.2}#grid small{display:block;font-size:.72rem}
-.bulk{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin-bottom:6px}
-pre{font:inherit;white-space:pre-wrap;border:1px dashed var(--line);padding:10px;user-select:all}
-#msg{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:4px}#msg:empty{display:none}
+#grid button{font-size:1.3rem;line-height:1.25;padding:10px 2px}#grid small{display:block;font-size:.72rem;color:inherit}
+#grid .red{background:var(--rbg);color:var(--red);border-color:transparent}
+#grid .green{background:var(--gbg);color:var(--green);border-color:transparent}
+.bulk{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;color:var(--ink)}
+pre{font:inherit;white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:12px;user-select:all}
+details{color:var(--mute)}summary{cursor:pointer;padding:10px 0;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav:empty{display:none}
+nav button{flex:1;max-width:144px;border:0;padding:4px 0;font-size:.75rem;line-height:1.3;color:var(--mute)}
+nav span{display:block;font-size:1.25rem}
+nav [aria-pressed=true]{color:var(--brand);background:var(--bg)}
+#msg{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px}#msg:empty{display:none}
 </style>
 </head>
 <body>
 <header><div><h1>ভাড়া খাতা</h1><button id="ro">মালিক</button> <button id="rm">ম্যানেজার পোর্টাল</button></div></header>
 <nav id="nav"></nav>
-<main><label>মাস<select id="month"></select></label><div id="view"></div><section><h2>গুগল শিট সংযোগ</h2><div id="connForm"><label id="urlWrap" hidden>স্ক্রিপ্টের লিংক<input id="gurl" type="url"></label><label>পাসওয়ার্ড<input id="gkey" type="password" autocomplete="current-password"></label><button id="con" class="main">সংযোগ করুন</button> <button id="showUrl">লিংক বদলান</button></div><div id="connDone" hidden><p id="connStatus">সংযোগ হচ্ছে…</p><button id="ref">রিফ্রেশ</button> <button id="dis">বিচ্ছিন্ন করুন</button></div></section><p id="msg" role="status"></p></main>
+<main><select id="month" aria-label="মাস"></select><div id="view"></div><details id="connDetails"><summary>⚙️ গুগল শিট সংযোগ</summary><section><div id="connForm"><label id="urlWrap" hidden>স্ক্রিপ্টের লিংক<input id="gurl" type="url"></label><label>পাসওয়ার্ড<input id="gkey" type="password" autocomplete="current-password"></label><button id="con" class="main">সংযোগ করুন</button> <button id="showUrl">লিংক বদলান</button></div><div id="connDone" hidden><p id="connStatus">সংযোগ হচ্ছে…</p><button id="ref">রিফ্রেশ</button> <button id="dis">বিচ্ছিন্ন করুন</button></div></section></details><p id="msg" role="status"></p></main>
 <script>
 const $=id=>document.getElementById(id),KEY='varakhata2';
 const MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
@@ -52,7 +67,7 @@ const say=t=>$('msg').textContent=t;
 const CK='varakhata-sheet',DEFAULT_URL='https://script.google.com/macros/s/AKfycbyjskQbwqVfbGqFlE2llAgnpHM3E9CzVVi0evj76vH1U5Jh4Er2xMlQYQ2MnnBKAYPg/exec';
 let conn=null,srole='',rev=-1,lastGood='',busy=false,connState='off';
 try{conn=JSON.parse(localStorage.getItem(CK))}catch(e){}
-function connUI(){const done=connState=='ok'||connState=='connecting';$('connForm').hidden=done;$('connDone').hidden=!done;$('connStatus').textContent=connState=='ok'?'গুগল শিটের সাথে সংযুক্ত।':'সংযোগ হচ্ছে…';if(!conn){$('gurl').value=DEFAULT_URL;$('gkey').value='';$('urlWrap').hidden=true}}
+function connUI(){const done=connState=='ok'||connState=='connecting';$('connForm').hidden=done;$('connDone').hidden=!done;$('connDetails').open=!done;$('connStatus').textContent=connState=='ok'?'গুগল শিটের সাথে সংযুক্ত।':'সংযোগ হচ্ছে…';if(!conn){$('gurl').value=DEFAULT_URL;$('gkey').value='';$('urlWrap').hidden=true}}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}};
 const ERR={key:'পাসওয়ার্ড ভুল।',setup:'Code.gs ফাইলে পাসওয়ার্ড দুটি আগে বদলান।',empty:'মালিককে আগে একবার সংযোগ করতে হবে।',conflict:'অন্য কেউ এর মধ্যে ডেটা বদলেছে। "রিফ্রেশ" চেপে আবার করুন।'};
 async function api(body){const r=await fetch(conn.url,{method:'POST',body:JSON.stringify({key:conn.key,...body})});const j=await r.json();if(j.error)throw new Error(ERR[j.error]||j.error);return j}
@@ -105,7 +120,7 @@ const how='<label>মাধ্যম<select id="how"><option>নগদ</option><
 const payList=(list,del)=>list.length?list.map(p=>`<div class="row"><span>${who(p.r)}<br><small>${p.date}, ${p.how}, ${p.by=='mgr'?'ম্যানেজার':'মালিক'}</small></span><span>${tk(p.amt)} ${del?`<button data-del="${db.pays.indexOf(p)}">মুছুন</button>`:''}</span></div>`).join(''):'এই মাসে কোনো জমা নেই।';
 const views={
 dash(){const a=db.rooms.map((_,i)=>acct(i+1,M()));
- return`<section>${rows([['এই মাসে আদায়',tk(a.reduce((s,x)=>s+x.paid,0))],['মোট বাকি',tk(a.reduce((s,x)=>s+Math.max(x.due,0),0))],['ম্যানেজারের কাছে আছে',balText()]])}</section>
+ return`<section class="stats">${rows([['এই মাসে আদায়',tk(a.reduce((s,x)=>s+x.paid,0))],['মোট বাকি',tk(a.reduce((s,x)=>s+Math.max(x.due,0),0))],['ম্যানেজারের কাছে আছে',balText()]])}</section>
 <section><h2>ম্যানেজার থেকে টাকা বুঝে নিন</h2>${field('h','কত টাকা পেলেন',Math.max(mgrBal(),0))}${how}<button class="main" id="take">বুঝে পেলাম</button>${db.hand.slice(-5).reverse().map(h=>`<div class="row"><span>${h.date} ${h.how||''}</span><b>${tk(h.amt)}</b></div>`).join('')}</section>
 <section><h2>রুমের অবস্থা</h2><div id="grid">${a.map((x,i)=>`<button data-room="${i+1}" class="${x.due>0?'red':x.b?'green':''}">${bn(i+1)}<small>${x.due>0?'বাকি '+bn(x.due):x.b?'পরিশোধ':R(i+1).name?'বিল হয়নি':'খালি'}</small></button>`).join('')}</div></section>`},
 bill(){const x=acct(room,M()),t=R(room),last=billMonths(room).filter(m=>m<M()).pop(),p=last?db.bills[room+'|'+last]:null,b=x.b;
@@ -129,7 +144,7 @@ rep(){const m=M(),e=db.exp.filter(x=>x.m==m),got=sum(db.pays.filter(p=>p.m==m));
 function live(){const l=$('live');if(!l)return;const u=num('cur')-num('prev');l.textContent=$('cur').value&&u>=0?`${bn(u)} ইউনিট, এই মাসের মোট ${tk(u*db.rate+num('rent'))}, সর্বমোট ${tk(u*db.rate+num('rent')+acct(room,M()).old)}`:''}
 function draw(){
  db.fixed||=[{note:'নাইট গার্ড',amt:200},{note:'মসজিদ',amt:250}];say('');$('ro').setAttribute('aria-pressed',role=='o');$('rm').setAttribute('aria-pressed',role=='m');
- $('nav').innerHTML=role=='m'?'':[['dash','ড্যাশবোর্ড'],['bill','বিল'],['pay','জমা'],['ten','ভাড়াটিয়া'],['rep','রিপোর্ট']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k==tab}">${l}</button>`).join('');
+ $('nav').innerHTML=role=='m'?'':[['dash','হোম','🏠'],['bill','বিল','🧾'],['pay','জমা','💵'],['ten','ভাড়াটিয়া','👤'],['rep','রিপোর্ট','📊']].map(([k,l,i])=>`<button data-tab="${k}" aria-pressed="${k==tab}"><span aria-hidden="true">${i}</span>${l}</button>`).join('');
  $('view').innerHTML=views[role=='m'?'mgr':tab]();live();
 }
 const acts={
@@ -154,7 +169,7 @@ document.addEventListener('click',e=>{
  else if(b.id=='reset'&&conn)say('শিট সংযুক্ত থাকলে সব ডেটা মোছা যাবে না।')
  else if(b.id=='ro'&&srole=='m')say('এই পাসওয়ার্ডে শুধু ম্যানেজার অংশ খোলে।')
  else if(b.id=='ro'||b.id=='rm'){role=b.id=='ro'?'o':'m';draw()}
- else if(d.tab){tab=d.tab;draw()}
+ else if(d.tab){tab=d.tab;draw();scrollTo(0,0)}
  else if(d.room){room=+d.room;tab='bill';draw()}
  else if(d.del){if(b.textContent=='নিশ্চিত?'){db.pays.splice(+d.del,1);save('জমা মুছে ফেলা হয়েছে।')}else b.textContent='নিশ্চিত?'}
  else if(d.edit){room=+d.edit;draw();scrollTo(0,0)}
