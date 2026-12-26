@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ভাড়া খাতা</title>
+<meta name="claude:search" content="১৬ রুমের বাড়ি ভাড়া ও বিদ্যুৎ বিল হিসাবের ডেমো, ম্যানেজার পোর্টালসহ। বিল, জমা, রশিদ, ভাড়াটিয়া, খরচ ও রিপোর্ট। A rent ledger with a manager portal.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2ee;--card:#fff;--ink:#17233b;--mute:#5a6478;--line:#cbd5d0;--red:#9e1b24;--on:#fff;--green:#14683f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121a26;--card:#1a2434;--ink:#e8edf5;--mute:#a4aec0;--line:#34425a;--red:#e8707a;--on:#1a0b0d;--green:#66cf9b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121a26;--card:#1a2434;--ink:#e8edf5;--mute:#a4aec0;--line:#34425a;--red:#e8707a;--on:#1a0b0d;--green:#66cf9b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',sans-serif}
+header{background:var(--red);color:var(--on);padding:14px 16px;border-bottom:6px double var(--on)}
+header,main,nav{width:100%}header>div,main,nav{max-width:760px;margin:auto}
+h1{margin:0 0 8px;font-size:1.8rem}h2{font-size:1.15rem;margin:0 0 10px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}nav button{white-space:nowrap}
+main{padding:0 16px 24px}section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.9rem;color:var(--mute);margin-bottom:8px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 10px;min-width:0}
+label input,label select{display:block;width:100%}
+button{cursor:pointer;font-weight:700}
+.main,[aria-pressed=true]{background:var(--red);color:var(--on);border-color:var(--red)}
+header [aria-pressed=true]{background:var(--on);color:var(--red)}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.big{font-size:1.6rem;font-weight:700}.red{color:var(--red)}.green{color:var(--green)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#grid button{border-radius:22px 22px 4px 4px;font-size:1.15rem;line-height:1.2}#grid small{display:block;font-size:.72rem}
+.bulk{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin-bottom:6px}
+pre{font:inherit;white-space:pre-wrap;border:1px dashed var(--line);padding:10px;user-select:all}
+#msg{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:4px}#msg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div><h1>ভাড়া খাতা</h1><button id="ro">মালিক</button> <button id="rm">ম্যানেজার পোর্টাল</button></div></header>
+<nav id="nav"></nav>
+<main><label>মাস<select id="month"></select></label><div id="view"></div><section><h2>গুগল শিট সংযোগ</h2><label>স্ক্রিপ্টের লিংক<input id="gurl" type="url"></label><label>পাসওয়ার্ড<input id="gkey" type="password"></label><button id="con" class="main">সংযোগ করুন</button> <button id="ref">রিফ্রেশ</button> <button id="dis">বিচ্ছিন্ন করুন</button></section><p id="msg" role="status"></p></main>
+<script>
+const $=id=>document.getElementById(id),KEY='varakhata2';
+const MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const bn=n=>Number(n).toLocaleString('bn-BD'),tk=n=>'৳ '+bn(n),num=id=>+$(id).value||0;
+const mname=m=>MN[+m.slice(5)-1]+' '+new Intl.NumberFormat('bn-BD',{useGrouping:false}).format(+m.slice(0,4));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const fresh=()=>({rate:11,mgr:16,rooms:Array.from({length:16},(_,i)=>({name:i<3?['রহিম','করিম','সালমা'][i]:i==15?'ম্যানেজার':'',phone:'',rent:4000,advance:0,start:[1200,860,410][i]||0})),
+bills:{'1|2026-11':{prev:1200,cur:1285,rent:4000,rate:11},'2|2026-11':{prev:860,cur:930,rent:3500,rate:11}},pays:[{r:1,m:'2026-11',amt:4935,by:'mgr',how:'নগদ',date:'2026-11-07'},{r:2,m:'2026-11',amt:3000,by:'owner',how:'বিকাশ',date:'2026-11-09'}],hand:[],exp:[]});
+let db=fresh(),role='o',tab='dash',room=1,sure=false;
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+const say=t=>$('msg').textContent=t;
+const CK='varakhata-sheet';
+let conn=null,srole='',rev=-1,lastGood='',busy=false;
+try{conn=JSON.parse(localStorage.getItem(CK))}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}};
+const ERR={key:'পাসওয়ার্ড ভুল।',setup:'Code.gs ফাইলে পাসওয়ার্ড দুটি আগে বদলান।',empty:'মালিককে আগে একবার সংযোগ করতে হবে।',conflict:'অন্য কেউ এর মধ্যে ডেটা বদলেছে। "রিফ্রেশ" চেপে আবার করুন।'};
+async function api(body){const r=await fetch(conn.url,{method:'POST',body:JSON.stringify({key:conn.key,...body})});const j=await r.json();if(j.error)throw new Error(ERR[j.error]||j.error);return j}
+function accept(j){srole=j.role;rev=j.rev;if(j.data){db=j.data;lastGood=JSON.stringify(db);keep()}if(srole=='m')role='m'}
+async function save(t){
+ if(!conn){const ok=keep();draw();say(ok?t:'ব্রাউজারে সেভ করা যায়নি।');return}
+ busy=true;say('গুগল শিটে সেভ হচ্ছে...');
+ try{
+  if(!lastGood)throw new Error('আগে "রিফ্রেশ" চাপুন।');
+  const old=JSON.parse(lastGood);
+  accept(await api(srole=='m'?{action:'save',pays:db.pays.slice(old.pays.length),exp:db.exp.slice(old.exp.length)}:{action:'save',rev,data:db}));
+  draw();say(t);
+ }catch(e){if(lastGood)db=JSON.parse(lastGood);say('সেভ নিশ্চিত হয়নি। '+e.message+' আবার দেওয়ার আগে "রিফ্রেশ" চেপে দেখে নিন।')}
+ busy=false;
+}
+async function sync(){
+ busy=true;say('গুগল শিট থেকে আনা হচ্ছে...');
+ try{
+  const j=await api({action:'load'});accept(j);
+  if(!j.data){
+   if(j.role!='o')throw new Error(ERR.empty);
+   if(JSON.stringify(db.pays)==JSON.stringify(fresh().pays)){db=fresh();db.pays=[];db.bills={};db.rooms.forEach(r=>{r.name='';r.start=0})}
+   db.fixed||=[{note:'নাইট গার্ড',amt:200},{note:'মসজিদ',amt:250}];
+   accept(await api({action:'save',rev,data:db}));
+  }
+  draw();say('গুগল শিটের সাথে সংযুক্ত।');
+ }catch(e){say('সংযোগ হয়নি। '+e.message)}
+ busy=false;
+}
+const M=()=>$('month').value,sum=a=>a.reduce((s,x)=>s+x.amt,0),R=r=>db.rooms[r-1];
+const total=b=>b?(b.cur-b.prev)*b.rate+b.rent:0;
+const billMonths=r=>Object.keys(db.bills).filter(k=>k.startsWith(r+'|')).map(k=>k.split('|')[1]).sort();
+function acct(r,m){
+ const old=billMonths(r).filter(x=>x<m).reduce((s,x)=>s+total(db.bills[r+'|'+x]),0)-sum(db.pays.filter(p=>p.r==r&&p.m<m));
+ const b=db.bills[r+'|'+m],paid=sum(db.pays.filter(p=>p.r==r&&p.m==m));
+ return{b,old,now:total(b),paid,due:old+total(b)-paid};
+}
+const mgrBal=()=>sum(db.pays.filter(p=>p.by=='mgr'))-sum(db.hand)-sum(db.exp.filter(x=>x.by=='mgr'));
+const balText=()=>mgrBal()<0?tk(-mgrBal())+' (ম্যানেজার পাবে)':tk(mgrBal());
+const expList=(l,del)=>l.length?l.map(x=>`<div class="row"><span>${esc(x.note)}<br><small>${x.date||''} ${x.by=='mgr'?'ম্যানেজার':'মালিক'}</small></span><span>${tk(x.amt)} ${del?`<button data-dex="${db.exp.indexOf(x)}">মুছুন</button>`:''}</span></div>`).join(''):'এই মাসে কোনো খরচ নেই।';
+const expForm=()=>`<label>কিসের খরচ<input id="note" list="kinds"></label><datalist id="kinds"><option value="বিদ্যুৎ বিল"><option value="কাজের লোক"><option value="মেরামত"></datalist><div class="two">${field('eamt','টাকা','')}${field('edate','তারিখ',today(),'date')}</div><button class="main" id="ex">খরচ যোগ করুন</button>`;
+function addExp(note,amt,date){db.exp.push({m:M(),note,amt,date,by:role=='m'?'mgr':'owner'});const vals=[...document.querySelectorAll('[data-bulk]')].map(i=>i.value);save('খরচ যোগ হয়েছে।').then(()=>{document.querySelectorAll('[data-bulk]').forEach((i,n)=>i.value=vals[n]||'');if($('bt'))$('bt').textContent='মোট '+tk(vals.reduce((s,v)=>s+(+v||0),0))})}
+const paidInfo=r=>{const l=db.pays.filter(p=>p.r==r&&p.m==M());return l.length?`, দিয়েছে ${tk(sum(l))} (${bn(l.length)} বার)`:''};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const rows=a=>a.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
+const who=r=>'রুম '+bn(r)+(R(r).name?' ('+esc(R(r).name)+')':'');
+const pick=()=>`<label>রুম<select id="room">${db.rooms.map((x,i)=>`<option value="${i+1}" ${i+1==room?'selected':''}>${who(i+1)}</option>`).join('')}</select></label>`;
+const field=(id,l,v,type='number')=>`<label>${l}<input id="${id}" type="${type}" value="${esc(v)}" ${type=='number'?'min="0"':''}></label>`;
+const how='<label>মাধ্যম<select id="how"><option>নগদ</option><option>বিকাশ</option><option>ব্যাংক</option></select></label>';
+const payList=(list,del)=>list.length?list.map(p=>`<div class="row"><span>${who(p.r)}<br><small>${p.date}, ${p.how}, ${p.by=='mgr'?'ম্যানেজার':'মালিক'}</small></span><span>${tk(p.amt)} ${del?`<button data-del="${db.pays.indexOf(p)}">মুছুন</button>`:''}</span></div>`).join(''):'এই মাসে কোনো জমা নেই।';
+const views={
+dash(){const a=db.rooms.map((_,i)=>acct(i+1,M()));
+ return`<section>${rows([['এই মাসে আদায়',tk(a.reduce((s,x)=>s+x.paid,0))],['মোট বাকি',tk(a.reduce((s,x)=>s+Math.max(x.due,0),0))],['ম্যানেজারের কাছে আছে',balText()]])}</section>
+<section><h2>ম্যানেজার থেকে টাকা বুঝে নিন</h2>${field('h','কত টাকা পেলেন',Math.max(mgrBal(),0))}${how}<button class="main" id="take">বুঝে পেলাম</button>${db.hand.slice(-5).reverse().map(h=>`<div class="row"><span>${h.date} ${h.how||''}</span><b>${tk(h.amt)}</b></div>`).join('')}</section>
+<section><h2>রুমের অবস্থা</h2><div id="grid">${a.map((x,i)=>`<button data-room="${i+1}" class="${x.due>0?'red':x.b?'green':''}">${bn(i+1)}<small>${x.due>0?'বাকি '+bn(x.due):x.b?'পরিশোধ':R(i+1).name?'বিল হয়নি':'খালি'}</small></button>`).join('')}</div></section>`},
+bill(){const x=acct(room,M()),t=R(room),last=billMonths(room).filter(m=>m<M()).pop(),p=last?db.bills[room+'|'+last]:null,b=x.b;
+ const slip=b?`বাড়ি ভাড়ার রশিদ, ${mname(M())}\nরুম ${bn(room)} ${t.name}\nইউনিট: ${bn(b.prev)} থেকে ${bn(b.cur)}\nবিদ্যুৎ বিল: ${tk((b.cur-b.prev)*b.rate)}\nরুম ভাড়া: ${tk(b.rent)}\nআগের বাকি: ${tk(x.old)}\nসর্বমোট: ${tk(x.old+x.now)}\nজমা: ${tk(x.paid)}\nবাকি: ${tk(x.due)}`:'';
+ return`<section>${pick()}<div class="two">${field('prev','গত মাসের ইউনিট',p?p.cur:b?b.prev:t.start)}${field('cur','এই মাসের ইউনিট',b?b.cur:'')}</div>${field('rent','রুম ভাড়া (গ্যাস ও পানিসহ)',b?b.rent:t.rent)}<p class="big" id="live"></p><button class="main" id="mk">বিল সেভ করুন</button></section>
+${b?`<section><h2>রশিদ</h2><pre id="slip">${esc(slip)}</pre><button id="copy">রশিদ কপি করুন</button></section>`:''}`},
+pay(){const x=acct(room,M());return`<section><h2>জমা নিন</h2>${pick()}<div class="row"><span>বাকি</span><b>${tk(x.due)}</b></div>${field('amt','জমার টাকা','')}<div class="two">${field('date','তারিখ',today(),'date')}${how}</div><label>কার কাছে জমা<select id="by"><option value="owner">আমার কাছে</option><option value="mgr">ম্যানেজারের কাছে</option></select></label><button class="main" id="add">জমা যোগ করুন</button></section><section><h2>এই মাসের জমা</h2>${payList(db.pays.filter(p=>p.m==M()),true)}</section>`},
+mgr(){const own=acct(db.mgr,M());return`<section>${rows([['জমা নিয়েছেন (মোট)',tk(sum(db.pays.filter(p=>p.by=='mgr')))],['মালিককে দিয়েছেন',tk(sum(db.hand))],['খরচ করেছেন',tk(sum(db.exp.filter(x=>x.by=='mgr')))],['এখন হাতে আছে',balText()],['আপনার রুম '+bn(db.mgr)+' এর বাকি',tk(own.due)]])}</section>
+<section><h2>একসাথে জমা এন্ট্রি</h2><p>যে রুমগুলো টাকা দিয়েছে শুধু সেগুলোতে লিখুন। নিজের ভাড়াও এখানে দিন।</p><div class="two">${field('date','তারিখ',today(),'date')}${how}</div>${db.rooms.map((_,i)=>`<label class="bulk"><span>${who(i+1)}, বাকি ${tk(acct(i+1,M()).due)}${paidInfo(i+1)}</span><input type="number" min="0" data-bulk="${i+1}"></label>`).join('')}<p class="big" id="bt">মোট ৳ ০</p><button class="main" id="all">সবগুলো একসাথে সেভ করুন</button></section>
+<section><h2>প্রতি মাসের নির্দিষ্ট খরচ</h2>${db.fixed.map((f,i)=>{const done=db.exp.some(x=>x.m==M()&&x.note==f.note);return`<div class="row"><span>${f.note}, ${tk(f.amt)}</span><button data-fix="${i}" ${done?'disabled':''}>${done?'দেওয়া হয়েছে':'দিলাম'}</button></div>`}).join('')}</section>
+<section><h2>অন্য খরচ লিখুন</h2>${expForm()}</section>
+<section><h2>এই মাসের খরচ</h2>${expList(db.exp.filter(x=>x.m==M()&&x.by=='mgr'))}</section>
+<section><h2>এই মাসে আপনার এন্ট্রি</h2>${payList(db.pays.filter(p=>p.m==M()&&p.by=='mgr'))}</section>`},
+ten(){const t=R(room);return`<section><h2>ভাড়াটিয়া নিবন্ধন</h2>${pick()}${field('name','নাম',t.name,'text')}${field('phone','মোবাইল',t.phone,'tel')}${field('nid','এনআইডি নম্বর',t.nid||'','text')}${field('em','জরুরি যোগাযোগের নম্বর',t.em||'','tel')}${field('in','ওঠার তারিখ',t.moveIn||'','date')}<label>অ্যাডভান্স দিয়েছে?<select id="hasadv"><option value="0">না</option><option value="1" ${t.advance>0?'selected':''}>হ্যাঁ</option></select></label><div class="two">${field('trent','মাসিক ভাড়া',t.rent)}${field('adv','অ্যাডভান্সের টাকা',t.advance)}</div>${field('start','ওঠার সময় মিটার ইউনিট',t.start)}<button class="main" id="st">নিবন্ধন সেভ করুন</button></section>
+<section><h2>ভাড়াটিয়ার তালিকা</h2>${db.rooms.map((x,i)=>x.name?`<div class="row"><span>${who(i+1)}<br><small>${esc(x.phone)}${x.nid?', এনআইডি '+esc(x.nid):''}${x.em?', জরুরি '+esc(x.em):''}<br>ভাড়া ${tk(x.rent)}, অ্যাডভান্স ${x.advance>0?tk(x.advance):'নেই'}</small></span><button data-edit="${i+1}">বদলান</button></div>`:'').join('')||'এখনো কেউ নিবন্ধিত নেই।'}</section>
+<section><h2>সেটিংস</h2><div class="two">${field('rate','প্রতি ইউনিট (টাকা)',db.rate)}${field('mroom','ম্যানেজারের রুম',db.mgr)}</div><button id="set">সেটিংস সেভ করুন</button> <button id="reset">সব ডেটা মুছুন</button></section>
+<section><h2>ব্যাকআপ</h2><button id="bk">ব্যাকআপ ডাউনলোড</button><label>ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন<input type="file" id="rs" accept=".json"></label></section>`},
+rep(){const m=M(),e=db.exp.filter(x=>x.m==m),got=sum(db.pays.filter(p=>p.m==m));
+ return`<section><h2>${mname(m)} এর রিপোর্ট</h2>${rows([['মোট বিল',tk(db.rooms.reduce((s,_,i)=>s+acct(i+1,m).now,0))],['মোট আদায়',tk(got)],['মোট খরচ',tk(sum(e))],['খরচ বাদে হাতে থাকে',tk(got-sum(e))],['খালি রুম',bn(db.rooms.filter(x=>!x.name).length)]])}</section><section><h2>খরচ লিখুন</h2>${expForm()}${expList(e,true)}</section>`}
+};
+function live(){const l=$('live');if(!l)return;const u=num('cur')-num('prev');l.textContent=$('cur').value&&u>=0?`${bn(u)} ইউনিট, এই মাসের মোট ${tk(u*db.rate+num('rent'))}, সর্বমোট ${tk(u*db.rate+num('rent')+acct(room,M()).old)}`:''}
+function draw(){
+ db.fixed||=[{note:'নাইট গার্ড',amt:200},{note:'মসজিদ',amt:250}];say('');$('ro').setAttribute('aria-pressed',role=='o');$('rm').setAttribute('aria-pressed',role=='m');
+ $('nav').innerHTML=role=='m'?'':[['dash','ড্যাশবোর্ড'],['bill','বিল'],['pay','জমা'],['ten','ভাড়াটিয়া'],['rep','রিপোর্ট']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k==tab}">${l}</button>`).join('');
+ $('view').innerHTML=views[role=='m'?'mgr':tab]();live();
+}
+const acts={
+bk(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='vara-khata-backup-'+today()+'.json';a.click()},
+take(){const a=num('h');if(a<=0||a>mgrBal())return say('সঠিক পরিমাণ লিখুন।');db.hand.push({amt:a,date:today(),how:$('how').value});save('টাকা বুঝে পাওয়া লেখা হয়েছে।')},
+mk(){const prev=num('prev'),cur=num('cur');if(!$('cur').value||cur<prev)return say('এই মাসের ইউনিট গত মাসের সমান বা বেশি দিন।');if(billMonths(room).some(m=>m>M()))return say('পরের মাসের বিল আছে, তাই এটা বদলানো যাবে না।');db.bills[room+'|'+M()]={prev,cur,rent:num('rent'),rate:db.bills[room+'|'+M()]?.rate??db.rate};save('বিল সেভ হয়েছে।')},
+copy(){const fail=()=>say('কপি হয়নি। রশিদের লেখা চেপে ধরে কপি করুন।');try{navigator.clipboard.writeText($('slip').textContent).then(()=>say('রশিদ কপি হয়েছে।'),fail)}catch(e){fail()}},
+add(){const amt=num('amt');if(amt<=0)return say('জমার টাকা লিখুন।');db.pays.push({r:room,m:M(),amt,by:$('by').value,how:$('how').value,date:$('date').value});save('জমা যোগ হয়েছে।')},
+all(){const l=[...document.querySelectorAll('[data-bulk]')].filter(i=>+i.value>0);if(!l.length)return say('অন্তত একটি রুমে টাকা লিখুন।');l.forEach(i=>db.pays.push({r:+i.dataset.bulk,m:M(),amt:+i.value,by:'mgr',how:$('how').value,date:$('date').value}));save(bn(l.length)+'টি জমা সেভ হয়েছে।')},
+st(){Object.assign(R(room),{name:$('name').value.trim(),phone:$('phone').value,rent:num('trent'),advance:$('hasadv').value=='1'?num('adv'):0,nid:$('nid').value.trim(),em:$('em').value.trim(),moveIn:$('in').value,start:num('start')});save('তথ্য সেভ হয়েছে।')},
+set(){const m=num('mroom');if(num('rate')<=0||!R(m))return say('রেট ও রুম নম্বর (১-১৬) ঠিক করে দিন।');db.rate=num('rate');db.mgr=m;save('সেটিংস সেভ হয়েছে।')},
+ex(){if(!$('note').value.trim()||num('eamt')<=0)return say('খরচের বিবরণ ও টাকা লিখুন।');addExp($('note').value.trim(),num('eamt'),$('edate').value)},
+reset(){if(!sure){sure=true;return say('সব মুছতে আবার চাপুন।')}sure=false;db=fresh();save('নমুনা ডেটায় ফিরে গেছে।')}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
+ if(b.id!='reset')sure=false;
+ if(b.id=='con'){const url=$('gurl').value.trim(),key=$('gkey').value;if(!url.startsWith('https://script.google.com/')||!key)return say('স্ক্রিপ্টের লিংক ও পাসওয়ার্ড দিন।');conn={url,key};lastGood='';try{localStorage.setItem(CK,JSON.stringify(conn))}catch(e){}sync()}
+ else if(b.id=='ref'){conn?sync():say('আগে সংযোগ করুন।')}
+ else if(b.id=='dis'){try{localStorage.removeItem(CK);localStorage.removeItem(KEY)}catch(e){}location.reload()}
+ else if(b.id=='reset'&&conn)say('শিট সংযুক্ত থাকলে সব ডেটা মোছা যাবে না।')
+ else if(b.id=='ro'&&srole=='m')say('এই পাসওয়ার্ডে শুধু ম্যানেজার অংশ খোলে।')
+ else if(b.id=='ro'||b.id=='rm'){role=b.id=='ro'?'o':'m';draw()}
+ else if(d.tab){tab=d.tab;draw()}
+ else if(d.room){room=+d.room;tab='bill';draw()}
+ else if(d.del){if(b.textContent=='নিশ্চিত?'){db.pays.splice(+d.del,1);save('জমা মুছে ফেলা হয়েছে।')}else b.textContent='নিশ্চিত?'}
+ else if(d.edit){room=+d.edit;draw();scrollTo(0,0)}
+ else if(d.fix){const f=db.fixed[+d.fix];addExp(f.note,f.amt,today())}
+ else if(d.dex){if(b.textContent=='নিশ্চিত?'){db.exp.splice(+d.dex,1);save('খরচ মুছে ফেলা হয়েছে।')}else b.textContent='নিশ্চিত?'}
+ else acts[b.id]?.();
+});
+document.addEventListener('input',e=>{live();if(e.target.dataset.bulk)$('bt').textContent='মোট '+tk([...document.querySelectorAll('[data-bulk]')].reduce((s,i)=>s+(+i.value||0),0))});
+document.addEventListener('change',e=>{if(e.target.id=='rs'&&e.target.files[0]){e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(d.rooms?.length!=16||!d.bills||![d.pays,d.hand,d.exp].every(Array.isArray))throw 0;db=d;save('ব্যাকআপ ফিরে এসেছে।')}).catch(()=>say('এটা সঠিক ব্যাকআপ ফাইল নয়।'))}if(e.target.id=='room'){room=+e.target.value;draw()}});
+for(let y=2026;y<=2028;y++)for(let i=1;i<=12;i++){const m=y+'-'+String(i).padStart(2,'0');$('month').add(new Option(mname(m),m))}
+$('month').value='2026-12';$('month').onchange=draw;draw();if(conn){$('gurl').value=conn.url;$('gkey').value=conn.key;sync()}
+</script>
+</body>
+</html>
