@@ -10,7 +10,7 @@
 :root{color-scheme:light;--bg:#eef2ee;--card:#fff;--ink:#17233b;--mute:#5a6478;--line:#cbd5d0;--red:#9e1b24;--on:#fff;--green:#14683f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121a26;--card:#1a2434;--ink:#e8edf5;--mute:#a4aec0;--line:#34425a;--red:#e8707a;--on:#1a0b0d;--green:#66cf9b}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#121a26;--card:#1a2434;--ink:#e8edf5;--mute:#a4aec0;--line:#34425a;--red:#e8707a;--on:#1a0b0d;--green:#66cf9b}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',sans-serif}
 header{background:var(--red);color:var(--on);padding:14px 16px;border-bottom:6px double var(--on)}
 header,main,nav{width:100%}header>div,main,nav{max-width:760px;margin:auto}
@@ -37,7 +37,7 @@ pre{font:inherit;white-space:pre-wrap;border:1px dashed var(--line);padding:10px
 <body>
 <header><div><h1>ভাড়া খাতা</h1><button id="ro">মালিক</button> <button id="rm">ম্যানেজার পোর্টাল</button></div></header>
 <nav id="nav"></nav>
-<main><label>মাস<select id="month"></select></label><div id="view"></div><section><h2>গুগল শিট সংযোগ</h2><label>স্ক্রিপ্টের লিংক<input id="gurl" type="url"></label><label>পাসওয়ার্ড<input id="gkey" type="password"></label><button id="con" class="main">সংযোগ করুন</button> <button id="ref">রিফ্রেশ</button> <button id="dis">বিচ্ছিন্ন করুন</button></section><p id="msg" role="status"></p></main>
+<main><label>মাস<select id="month"></select></label><div id="view"></div><section><h2>গুগল শিট সংযোগ</h2><div id="connForm"><label id="urlWrap" hidden>স্ক্রিপ্টের লিংক<input id="gurl" type="url"></label><label>পাসওয়ার্ড<input id="gkey" type="password" autocomplete="current-password"></label><button id="con" class="main">সংযোগ করুন</button> <button id="showUrl">লিংক বদলান</button></div><div id="connDone" hidden><p id="connStatus">সংযোগ হচ্ছে…</p><button id="ref">রিফ্রেশ</button> <button id="dis">বিচ্ছিন্ন করুন</button></div></section><p id="msg" role="status"></p></main>
 <script>
 const $=id=>document.getElementById(id),KEY='varakhata2';
 const MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
@@ -49,9 +49,10 @@ bills:{'1|2026-11':{prev:1200,cur:1285,rent:4000,rate:11},'2|2026-11':{prev:860,
 let db=fresh(),role='o',tab='dash',room=1,sure=false;
 try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
 const say=t=>$('msg').textContent=t;
-const CK='varakhata-sheet';
-let conn=null,srole='',rev=-1,lastGood='',busy=false;
+const CK='varakhata-sheet',DEFAULT_URL='https://script.google.com/macros/s/AKfycbyjskQbwqVfbGqFlE2llAgnpHM3E9CzVVi0evj76vH1U5Jh4Er2xMlQYQ2MnnBKAYPg/exec';
+let conn=null,srole='',rev=-1,lastGood='',busy=false,connState='off';
 try{conn=JSON.parse(localStorage.getItem(CK))}catch(e){}
+function connUI(){const done=connState=='ok'||connState=='connecting';$('connForm').hidden=done;$('connDone').hidden=!done;$('connStatus').textContent=connState=='ok'?'গুগল শিটের সাথে সংযুক্ত।':'সংযোগ হচ্ছে…';if(!conn){$('gurl').value=DEFAULT_URL;$('gkey').value='';$('urlWrap').hidden=true}}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}};
 const ERR={key:'পাসওয়ার্ড ভুল।',setup:'Code.gs ফাইলে পাসওয়ার্ড দুটি আগে বদলান।',empty:'মালিককে আগে একবার সংযোগ করতে হবে।',conflict:'অন্য কেউ এর মধ্যে ডেটা বদলেছে। "রিফ্রেশ" চেপে আবার করুন।'};
 async function api(body){const r=await fetch(conn.url,{method:'POST',body:JSON.stringify({key:conn.key,...body})});const j=await r.json();if(j.error)throw new Error(ERR[j.error]||j.error);return j}
@@ -68,7 +69,7 @@ async function save(t){
  busy=false;
 }
 async function sync(){
- busy=true;say('গুগল শিট থেকে আনা হচ্ছে...');
+ busy=true;connState='connecting';connUI();say('গুগল শিট থেকে আনা হচ্ছে...');
  try{
   const j=await api({action:'load'});accept(j);
   if(!j.data){
@@ -77,8 +78,8 @@ async function sync(){
    db.fixed||=[{note:'নাইট গার্ড',amt:200},{note:'মসজিদ',amt:250}];
    accept(await api({action:'save',rev,data:db}));
   }
-  draw();say('গুগল শিটের সাথে সংযুক্ত।');
- }catch(e){say('সংযোগ হয়নি। '+e.message)}
+  connState='ok';connUI();draw();say('গুগল শিটের সাথে সংযুক্ত।');
+ }catch(e){connState='error';connUI();say('সংযোগ হয়নি। '+e.message)}
  busy=false;
 }
 const M=()=>$('month').value,sum=a=>a.reduce((s,x)=>s+x.amt,0),R=r=>db.rooms[r-1];
@@ -146,7 +147,8 @@ reset(){if(!sure){sure=true;return say('সব মুছতে আবার চ�
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
  if(b.id!='reset')sure=false;
- if(b.id=='con'){const url=$('gurl').value.trim(),key=$('gkey').value;if(!url.startsWith('https://script.google.com/')||!key)return say('স্ক্রিপ্টের লিংক ও পাসওয়ার্ড দিন।');conn={url,key};lastGood='';try{localStorage.setItem(CK,JSON.stringify(conn))}catch(e){}sync()}
+ if(b.id=='con'){const url=$('gurl').value.trim()||DEFAULT_URL,key=$('gkey').value;if(!key)return say('পাসওয়ার্ড দিন।');if(!url.startsWith('https://script.google.com/'))return say('স্ক্রিপ্টের লিংক ঠিক করে দিন।');conn={url,key};lastGood='';try{localStorage.setItem(CK,JSON.stringify(conn))}catch(e){}sync()}
+ else if(b.id=='showUrl'){$('urlWrap').hidden=false;$('gurl').focus()}
  else if(b.id=='ref'){conn?sync():say('আগে সংযোগ করুন।')}
  else if(b.id=='dis'){try{localStorage.removeItem(CK);localStorage.removeItem(KEY)}catch(e){}location.reload()}
  else if(b.id=='reset'&&conn)say('শিট সংযুক্ত থাকলে সব ডেটা মোছা যাবে না।')
@@ -160,10 +162,11 @@ document.addEventListener('click',e=>{
  else if(d.dex){if(b.textContent=='নিশ্চিত?'){db.exp.splice(+d.dex,1);save('খরচ মুছে ফেলা হয়েছে।')}else b.textContent='নিশ্চিত?'}
  else acts[b.id]?.();
 });
+document.addEventListener('keydown',e=>{if(e.target.id=='gkey'&&e.key=='Enter')$('con').click()});
 document.addEventListener('input',e=>{live();if(e.target.dataset.bulk)$('bt').textContent='মোট '+tk([...document.querySelectorAll('[data-bulk]')].reduce((s,i)=>s+(+i.value||0),0))});
 document.addEventListener('change',e=>{if(e.target.id=='rs'&&e.target.files[0]){e.target.files[0].text().then(t=>{const d=JSON.parse(t);if(d.rooms?.length!=16||!d.bills||![d.pays,d.hand,d.exp].every(Array.isArray))throw 0;db=d;save('ব্যাকআপ ফিরে এসেছে।')}).catch(()=>say('এটা সঠিক ব্যাকআপ ফাইল নয়।'))}if(e.target.id=='room'){room=+e.target.value;draw()}});
 for(let y=2026;y<=2028;y++)for(let i=1;i<=12;i++){const m=y+'-'+String(i).padStart(2,'0');$('month').add(new Option(mname(m),m))}
-$('month').value='2026-12';$('month').onchange=draw;draw();if(conn){$('gurl').value=conn.url;$('gkey').value=conn.key;sync()}
+$('month').value='2026-12';$('month').onchange=draw;draw();if(conn){$('gurl').value=conn.url;$('gkey').value=conn.key;connState='connecting';connUI();sync()}else connUI()
 </script>
 </body>
 </html>
